@@ -43,6 +43,12 @@ def check_sentence(text):
         raise ValueError("sentence must not be empty")
     if "\n" in text or "\r" in text:
         raise ValueError("sentence must be a single line, no line breaks")
+    # Exactly one sentence: a single sentence-ending mark, and it must
+    # close the sentence — a second ". " or "!" mid-text would smuggle a
+    # second sentence past the length check.
+    endings = [c for c in text if c in ".!?"]
+    if len(endings) != 1 or text.strip()[-1] not in ".!?":
+        raise ValueError("sentence must be exactly one sentence")
     if len(text) > CEILING:
         raise ValueError(
             "sentence is %d characters, over the %d limit"
